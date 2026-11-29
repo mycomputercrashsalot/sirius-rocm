@@ -104,7 +104,7 @@ jobs:
           # Fetch cuda2rocm's shims directly instead -- it's this org's own
           # repo, no indirection needed.
           mkdir -p cmake/rocm_compat
-          git clone --depth 1 https://github.com/hamstergamerszhang-ops/cuda2rocm.git /tmp/cuda2rocm_shims
+          git clone --depth 1 https://github.com/mycomputercrashsalot/cuda2rocm.git /tmp/cuda2rocm_shims
           cp -r /tmp/cuda2rocm_shims/cuda-compat-shims/include/. cmake/rocm_compat/
           ls cmake/rocm_compat/
 
@@ -132,7 +132,7 @@ jobs:
         if: steps.check.outputs.has_rocm == 'true'
         run: |
           # Clone cuda2rocm for the test files
-          git clone --depth 1 https://github.com/hamstergamerszhang-ops/cuda2rocm.git /tmp/cuda2rocm
+          git clone --depth 1 https://github.com/mycomputercrashsalot/cuda2rocm.git /tmp/cuda2rocm
 
           # Bloom filter test
           hipcc -o /tmp/test_bf /tmp/cuda2rocm/cuco-rocm/tests/test_bloom_filter.cu \

@@ -32,7 +32,7 @@ sirius-rocm/
 | Dependency | Source | How consumed |
 |---|---|---|
 | [sirius-db/sirius](https://github.com/sirius-db/sirius) | Git submodule | Pinned to commit `e88da526` |
-| [cuda2rocm](https://github.com/hamstergamerszhang-ops/cuda2rocm) | GitHub | CI clones the default branch; the FetchContent pin lives in the fork's patched CMakeLists |
+| [cuda2rocm](https://github.com/mycomputercrashsalot/cuda2rocm) | GitHub | CI clones the default branch; the FetchContent pin lives in the fork's patched CMakeLists |
 | [hipDF](https://github.com/ROCm-DS/hipDF) (cuDF for HIP) | Built from source | `build_rocm_deps.sh` → `/opt/rocm` |
 | [hipMM](https://github.com/ROCm-DS/hipMM) (RMM for HIP) | Built from source | `build_rocm_deps.sh` → `/opt/rocm` |
 | ROCm 7.2.1+ (hipCUB, rocThrust, rocPRIM) | System install | `find_package` / system paths |
@@ -69,7 +69,7 @@ See `PORTING.md` §8 for full details.
 
 ```bash
 # Clone
-git clone --recursive https://github.com/hamstergamerszhang-ops/sirius-rocm.git
+git clone --recursive https://github.com/mycomputercrashsalot/sirius-rocm.git
 cd sirius-rocm
 
 # Init the Sirius submodule (+ apply whatever is in patches/)
@@ -93,4 +93,4 @@ Finish the hipDF build on a box that stays up long enough (the 5 fixes above are
 
 ## License
 
-Apache-2.0, matching [Sirius](https://github.com/sirius-db/sirius), [cuDF/hipDF](https://github.com/ROCm-DS/hipDF), [RMM/hipMM](https://github.com/ROCm-DS/hipMM), and [cuda2rocm](https://github.com/hamstergamerszhang-ops/cuda2rocm).
+Apache-2.0, matching [Sirius](https://github.com/sirius-db/sirius), [cuDF/hipDF](https://github.com/ROCm-DS/hipDF), [RMM/hipMM](https://github.com/ROCm-DS/hipMM), and [cuda2rocm](https://github.com/mycomputercrashsalot/cuda2rocm).
