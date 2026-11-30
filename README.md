@@ -1,12 +1,12 @@
 # sirius-rocm
 
-Standalone **ROCm/HIP backend** for [Sirius](https://github.com/sirius-db/sirius) — the GPU-native SQL engine that intercepts DuckDB queries via Substrait and executes them on GPU.
+standalone **ROCm/HIP backend** for [Sirius](https://github.com/sirius-db/sirius) — the GPU-native SQL engine that intercepts DuckDB queries via Substrait and executes them on GPU.
 
-## What this is
+## what this is
 
-Everything needed to build and run Sirius on AMD ROCm/HIP hardware (MI300 / gfx942), without touching the main Sirius codebase. Spun out from [PR #1153](https://github.com/sirius-db/sirius/pull/1153) at Xiangyao Yu's request — maintaining CUDA and ROCm side by side in one repo is a real ongoing cost, so the ROCm backend lives here instead.
+everything needed to build and run Sirius on AMD rocm/hip hardware (MI300 / gfx942), without touching the main Sirius codebase. spun out from [PR #1153](https://github.com/sirius-db/sirius/pull/1153) at xiangyao yu's request — maintaining CUDA and ROCm side by side in one repo is a real ongoing cost, so the ROCm backend lives here instead.
 
-### Architecture
+### architecture
 
 ```
 sirius-rocm/
@@ -27,45 +27,45 @@ sirius-rocm/
 └── README.md                   # This file
 ```
 
-### Dependencies
+### dependencies
 
-| Dependency | Source | How consumed |
+| dependency | source | how consumed |
 |---|---|---|
-| [sirius-db/sirius](https://github.com/sirius-db/sirius) | Git submodule | Pinned to commit `e88da526` |
+| [sirius-db/sirius](https://github.com/sirius-db/sirius) | git submodule | pinned to commit `e88da526` |
 | [cuda2rocm](https://github.com/mycomputercrashsalot/cuda2rocm) | GitHub | CI clones the default branch; the FetchContent pin lives in the fork's patched CMakeLists |
-| [hipDF](https://github.com/ROCm-DS/hipDF) (cuDF for HIP) | Built from source | `build_rocm_deps.sh` → `/opt/rocm` |
-| [hipMM](https://github.com/ROCm-DS/hipMM) (RMM for HIP) | Built from source | `build_rocm_deps.sh` → `/opt/rocm` |
-| ROCm 7.2.1+ (hipCUB, rocThrust, rocPRIM) | System install | `find_package` / system paths |
+| [hipdf](https://github.com/ROCm-DS/hipDF) (cudf for HIP) | built from source | `build_rocm_deps.sh` → `/opt/rocm` |
+| [hipmm](https://github.com/ROCm-DS/hipMM) (rmm for HIP) | built from source | `build_rocm_deps.sh` → `/opt/rocm` |
+| ROCm 7.2.1+ (hipCUB, rocthrust, rocprim) | system install | `find_package` / system paths |
 
-## Relationship to sirius-db/sirius and PR #1153
+## relationship to sirius-db/sirius and PR #1153
 
 - **PR #1153** is closed; the discussion with the upstream maintainer happened there.
-- This repo is the **standalone development home** for the ROCm backend, per the maintainer's request.
-- The Sirius source is consumed as a **git submodule** pinned to upstream `sirius-db/sirius`, so there's no code duplication or drift.
-- The ROCm source changes (64-bit shuffle masks, CMakeLists ROCm blocks, the cuda2rocm FetchContent pin) live in the [sirius fork's `feat/rocm-port` branch](https://github.com/mycomputercrashsalot/sirius/tree/feat/rocm-port). The `.patch` files this repo's docs originally described were never committed — `setup.sh`'s patch step currently applies nothing, so until the patches are regenerated from the fork, the full-build flow below doesn't complete as written.
+- this repo is the **standalone development home** for the ROCm backend, per the maintainer's request.
+- the Sirius source is consumed as a **git submodule** pinned to upstream `sirius-db/sirius`, so there's no code duplication or drift.
+- the ROCm source changes (64-bit shuffle masks, CMakeLists ROCm blocks, the cuda2rocm FetchContent pin) live in the [Sirius fork's `feat/rocm-port` branch](https://github.com/mycomputercrashsalot/sirius/tree/feat/rocm-port). the `.patch` files this repo's docs originally described were never committed — `setup.sh`'s patch step currently applies nothing, so until the patches are regenerated from the fork, the full-build flow below doesn't complete as written.
 
-## Current status
+## current status
 
-| Component | Status |
+| component | status |
 |---|---|
-| CUDA→HIP compat shims (cuda2rocm) | ✅ 0 compile errors on gfx942/ROCm 7.2.1 |
-| cuco-rocm (bloom_filter, static_set) | 🔧 Compiles in CI; runtime on gfx942 pending — the ~3M keys/s figure was unreproduced (see cuda2rocm's README) |
-| hipMM (RMM for HIP) | ✅ Built + installed to `/opt/rocm` on real gfx942 |
-| hipDF (cuDF for HIP) | 🔧 Build in progress — 5 hardware-specific fixes applied |
-| Sirius end-to-end build | 🔧 Not yet built (blocked on hipDF completion) |
-| TPC-H benchmark | ❌ Not yet run |
+| CUDA→HIP compat shims (cuda2rocm) | ✅ 0 compile errors on gfx942/rocm 7.2.1 |
+| cuco-rocm (bloom_filter, static_set) | 🔧 compiles in CI; runtime on gfx942 pending — the ~3m keys/s figure was unreproduced (see cuda2rocm's README) |
+| hipmm (rmm for HIP) | ✅ built + installed to `/opt/rocm` on real gfx942 |
+| hipdf (cudf for HIP) | 🔧 build in progress — 5 hardware-specific fixes applied |
+| Sirius end-to-end build | 🔧 not yet built (blocked on hipdf completion) |
+| tpc-h benchmark | ❌ not yet run |
 
-### Build fixes discovered on real hardware (gfx942 / ROCm 7.2.1)
+### build fixes discovered on real hardware (gfx942 / ROCm 7.2.1)
 
-1. **hipcc as C/CXX compiler** — hipMM's `.cpp` files need `-x hip --offload-arch` (plain `g++` fails)
-2. **`git config http.version HTTP/1.1`** — fixes flaky GitHub clones on DSW pods
+1. **hipcc as c/cxx compiler** — hipmm's `.cpp` files need `-x hip --offload-arch` (plain `g++` fails)
+2. **`git config http.version HTTP/1.1`** — fixes flaky GitHub clones on dsw pods
 3. **`ROCM_AMDGPU_TARGETS=gfx942` env** — avoids rapids_cmake architecture mismatch
-4. **Pre-clone all 16 CPM deps** — correct branch names from rapids-cmake `versions.json`
-5. **Patch `get_rmm.cmake`** — use `find_package(rmm)` instead of CPM re-fetch (avoids rapids_logger conflict)
+4. **pre-clone all 16 cpm deps** — correct branch names from rapids-cmake `versions.json`
+5. **patch `get_rmm.cmake`** — use `find_package(rmm)` instead of cpm re-fetch (avoids rapids_logger conflict)
 
-See `PORTING.md` §8 for full details.
+see `PORTING.md` §8 for full details.
 
-## Quick start
+## quick start
 
 ```bash
 # Clone
@@ -87,10 +87,10 @@ export LD_LIBRARY_PATH=/opt/rocm/lib:${LD_LIBRARY_PATH:-}
 ./scripts/run_tpch_rocm.sh --scale-factor 1
 ```
 
-## What's left
+## what's left
 
-Finish the hipDF build on a box that stays up long enough (the 5 fixes above are already applied — the blocker has been rented boxes dying mid-build, not the code). Then build Sirius end-to-end with `ENABLE_ROCM=ON` and run TPC-H for real correctness + performance numbers. Xiangyao's said he's open to hosting this under `sirius-db` once those numbers exist.
+finish the hipdf build on a box that stays up long enough (the 5 fixes above are already applied — the blocker has been rented boxes dying mid-build, not the code). then build Sirius end-to-end with `ENABLE_ROCM=ON` and run tpc-h for real correctness + performance numbers. xiangyao's said he's open to hosting this under `sirius-db` once those numbers exist.
 
-## License
+## license
 
-Apache-2.0, matching [Sirius](https://github.com/sirius-db/sirius), [cuDF/hipDF](https://github.com/ROCm-DS/hipDF), [RMM/hipMM](https://github.com/ROCm-DS/hipMM), and [cuda2rocm](https://github.com/mycomputercrashsalot/cuda2rocm).
+apache-2.0, matching [Sirius](https://github.com/sirius-db/sirius), [cudf/hipdf](https://github.com/ROCm-DS/hipDF), [rmm/hipmm](https://github.com/ROCm-DS/hipMM), and [cuda2rocm](https://github.com/mycomputercrashsalot/cuda2rocm).
